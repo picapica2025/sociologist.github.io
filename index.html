@@ -42,7 +42,7 @@
   <style>
 
 @font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 600;font-display:swap;src:url("assets/fonts/eb-garamond-latin.woff2") format("woff2")}
-:root{color-scheme:light;--bg:#fff;--ink:#242329;--ink-soft:#4f4d56;--muted:#74717b;--line:#e6e5e9;--violet:#6257c8;--violet-deep:#48409b;--lavender-soft:#f1f0fb;--surface:#fff;--surface-soft:#f8f8fa;--rail:252px;--max:1020px;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:"EB Garamond","Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--ease-out:cubic-bezier(.22,1,.36,1);--ease-flow:cubic-bezier(.4,0,.2,1)}
+:root{color-scheme:light;--bg:#fff;--ink:#242329;--ink-soft:#4f4d56;--muted:#74717b;--line:#e6e5e9;--violet:#6257c8;--violet-deep:#48409b;--lavender-soft:#f1f0fb;--surface:#fff;--surface-soft:#f8f8fa;--rail:252px;--max:1020px;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--serif:"EB Garamond","Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;--ease-out:cubic-bezier(.22,1,.36,1);--ease-flow:cubic-bezier(.32,.06,.28,1)}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--bg);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-underline-offset:4px}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-family:var(--serif)}summary{font:inherit}
 :focus-visible{outline:2px solid var(--violet);outline-offset:4px}section,#about,.profile-card{scroll-margin-top:24px}
@@ -50,42 +50,80 @@ a{color:inherit;text-underline-offset:4px}h1,h2,h3,p{margin-top:0}h1,h2,h3{font-
 .skip-link{position:fixed;top:10px;left:16px;z-index:200;padding:8px 14px;color:#fff;background:var(--violet-deep);transform:translateY(-160%)}.skip-link:focus{transform:none}
 .topbar{position:fixed;inset:0 auto 0 0;z-index:20}
 .topbar.shell{width:var(--rail);margin:0}
-.nav-shell{display:flex;flex-direction:column;align-items:stretch;gap:40px;height:100vh;padding:24px 15px;border-right:1px solid var(--line);background:#fcfcfd}
+.nav-shell{display:flex;flex-direction:column;align-items:stretch;gap:28px;height:100dvh;overflow-y:auto;padding:24px 15px;border-right:1px solid var(--line);background:#fcfcfd}
 .brand{display:block;padding:8px 11px;font-size:14px;font-weight:650;text-decoration:none;white-space:nowrap}
-nav ul{display:grid;gap:5px;list-style:none;padding:0;margin:0}
-nav a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:9px;color:var(--muted);font-size:13px;text-decoration:none;transition:color .22s,background-color .22s,transform .22s}
+.primary-nav ul{list-style:none;padding:0;margin:0}
+.primary-nav>ul{display:grid;gap:5px}
+nav a{display:flex;align-items:center;min-height:44px;padding:9px 12px;border-radius:9px;color:var(--ink-soft);font-size:14px;text-decoration:none;transition:color .22s,background-color .22s,transform .22s}
 nav a:hover,nav a[aria-current="location"]{color:var(--violet-deep);background:var(--lavender-soft)}
 nav a:hover{transform:translateX(2px)}
+.primary-nav .section-index{margin:6px 0 7px 18px;border-left:1px solid var(--line)}
+.section-index a{min-height:36px;padding:6px 8px 6px 15px;font-size:13px;line-height:1.45;border-radius:0 6px 6px 0}
+.section-index .is-selected{box-shadow:inset 2px 0 var(--violet);color:var(--violet-deep);font-weight:600}
 main.shell,#content.shell,footer.shell{width:min(var(--max),calc(100% - var(--rail) - 56px));margin-left:calc(var(--rail) + max(24px,(100vw - var(--rail) - var(--max))/2));margin-right:auto}
 main{padding-bottom:28px}
-.hero{display:grid;grid-template-columns:1fr;gap:0;align-items:center;padding:46px 0 32px;text-align:center}
-h1{margin:0;font-size:clamp(54px,6.4vw,76px);font-weight:500;line-height:1;letter-spacing:-.035em}
-.name-line{color:var(--muted);font-size:18px;margin:12px 0 0;letter-spacing:.025em}
-.lead{margin-top:21px}.lead-label{color:var(--violet);font-size:10px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;margin:0 0 10px}
-.lead-fields{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:0;list-style:none;color:var(--ink-soft)}.lead-fields li{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);font-size:13px;line-height:1.35}
-.quick-facts{width:100%;margin-top:30px}.fact-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0}.fact-list>div{min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:11px;background:var(--surface-soft);text-align:left}
-.fact-list dt{color:var(--muted);font-size:9px;letter-spacing:.09em;text-transform:uppercase}.fact-list dd{margin:4px 0 0;color:var(--ink-soft);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
-.profile-section{border-top:1px solid var(--line);padding:26px 0 0}.section-head{margin-bottom:17px}
-.section-head h2{margin:0;font-family:var(--sans);font-weight:600;font-size:clamp(17px,2vw,22px);line-height:1.3;letter-spacing:-.025em;white-space:nowrap}
-.card-grid{display:grid;gap:9px}.profile-card{overflow:clip;border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:0 1px 2px rgba(31,30,46,.025);transition:border-color .24s,background-color .24s,box-shadow .24s}
-.profile-card[open]:not(.is-closing){border-color:#cbc7ee;box-shadow:0 3px 12px rgba(53,47,115,.055)}
-.profile-card summary{display:grid;grid-template-columns:26px minmax(0,1fr) 30px;gap:14px;align-items:center;padding:16px 16px;scroll-margin-top:84px;cursor:pointer;list-style:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px 32px;align-items:center;padding:40px 0 25px}
+@media(min-width:881px){#about{scroll-margin-top:64px}}
+h1{margin:0;font-size:clamp(52px,5.6vw,76px);font-weight:500;line-height:1.1;letter-spacing:-.035em}
+.name-line{color:var(--muted);font-size:17px;margin:7px 0 0;letter-spacing:.025em}
+.fact-list{display:grid;gap:8px;margin:0;line-height:1.45}
+.fact-list>div{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:baseline;gap:10px}
+.fact-list dt{color:var(--muted);font-size:12px}.fact-list dd{margin:0;color:var(--ink-soft);font-size:14px}
+.lead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;container-type:inline-size}
+.lead-label,.group-label{font:600 13px/1.45 var(--sans);color:var(--violet-deep);margin:0}
+.lead-fields{display:grid;grid-template-columns:repeat(4,max-content);align-items:baseline;gap:6px 0;margin:0;padding:0;list-style:none;color:var(--ink-soft);font-size:14px;line-height:1.5}
+.lead-fields li+li{margin-left:16px;padding-left:16px;border-left:1px solid var(--line)}
+.profile-section{border-top:1px solid var(--line);padding:24px 0 0}.section-head{margin-bottom:19px}
+.section-head h2{margin:0;font-family:var(--sans);font-weight:600;font-size:clamp(18px,2vw,23px);line-height:1.3;letter-spacing:-.025em;white-space:nowrap}
+.card-grid+.card-grid{margin-top:24px}
+.group-label{margin-bottom:7px}
+.profile-card{
+  --unfold:460ms;
+  --fold:350ms;
+  overflow:clip;border:1px solid var(--line);border-bottom:0;background:var(--surface);
+}
+/* Longer lists travel farther; keep their acceleration gentle on narrow screens. */
+.academic-card,.experience-card{--unfold:560ms;--fold:400ms}
+.profile-card:first-of-type{border-radius:12px 12px 0 0}
+.profile-card:last-child{border-bottom:1px solid var(--line);border-radius:0 0 12px 12px}
+.profile-card[open]:not(.is-closing){background:#fcfcff;box-shadow:inset 3px 0 var(--violet)}
+.profile-card summary{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 16px;scroll-margin-top:84px;cursor:pointer;list-style:none}
 .profile-card summary::-webkit-details-marker{display:none}.profile-card summary:focus-visible{outline-offset:-2px}
-.card-index{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--lavender-soft);color:var(--violet);font-family:"Courier New",Courier,monospace;font-size:9px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
-.card-index::after{content:none}
+.card-index{display:grid;place-items:center;width:26px;height:26px;color:var(--violet-deep);font-size:12px;font-variant-numeric:tabular-nums}
 .card-title{display:block;font-family:var(--sans);font-size:17px;line-height:1.35;letter-spacing:-.015em;font-weight:600;transition:color .25s}
-.card-summary{display:block;max-width:720px;margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
-.card-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:var(--surface-soft);color:var(--violet);font-size:18px;line-height:1;transition:transform .42s var(--ease-out),border-color .3s,background-color .3s}
-.profile-card[open] .card-icon{transform:rotate(45deg);border-color:var(--violet)}.profile-card.is-closing .card-icon{transform:none}
+.card-summary{display:block;max-width:720px;margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.45}
+.card-icon{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:var(--surface-soft);color:var(--violet);transition:border-color .3s,background-color .3s}
+/* Center both strokes in one grid cell, independent of the text baseline. */
+.card-icon::before,.card-icon::after{content:"";grid-area:1/1;width:11px;height:0;border-top:1px solid;transition:transform .42s var(--ease-out)}
+.card-icon::after{width:0;height:11px;border-top:0;border-left:1px solid}
+.profile-card[open]:not(.is-closing) .card-icon{border-color:var(--violet)}
+.profile-card[open]:not(.is-closing) .card-icon::before,.profile-card[open]:not(.is-closing) .card-icon::after{transform:rotate(45deg)}
 @media(hover:hover){.profile-card summary:hover .card-title{color:var(--violet-deep)}.profile-card summary:hover .card-icon{border-color:#c8c3ee;background:var(--lavender-soft)}}
 .academic-card .thesis-title{font-size:inherit;line-height:inherit}
-.card-details{--details-bottom:22px;display:grid;grid-template-rows:1fr;padding:0 22px var(--details-bottom) 56px;opacity:1;transform:translateY(0);transition:grid-template-rows .42s var(--ease-flow),padding-bottom .42s var(--ease-flow),opacity .32s ease,transform .42s var(--ease-out)}
+.card-details{
+  --details-bottom:22px;
+  display:grid;grid-template-rows:1fr;padding:0 22px var(--details-bottom) 56px;opacity:1;
+  transition:grid-template-rows var(--unfold) var(--ease-flow),
+             padding-bottom var(--unfold) var(--ease-flow),
+             opacity 340ms ease-out 35ms;
+}
 .card-details-inner{min-height:0;overflow:hidden}
-.js .profile-card:not([open]) .card-details,.profile-card.is-opening .card-details,.profile-card.is-closing .card-details{--details-bottom:0px;grid-template-rows:0fr;opacity:0;transform:translateY(-8px)}
+.js .profile-card:not([open]) .card-details,.profile-card.is-opening .card-details,.profile-card.is-closing .card-details{--details-bottom:0px;grid-template-rows:0fr;opacity:0}
+.profile-card.is-closing .card-details{
+  transition:grid-template-rows var(--fold) var(--ease-flow),
+             padding-bottom var(--fold) var(--ease-flow),
+             opacity 240ms ease-in;
+}
 .card-details ul{min-height:0;overflow:hidden;display:grid;gap:13px;padding:16px 0 0;margin:0;border-top:1px solid var(--line);list-style:none}
 .card-details li{color:var(--ink-soft);font-size:14px;line-height:1.65}.card-details strong{color:var(--ink);font-weight:600}
 .section-link{display:inline-flex;align-items:center;min-height:40px;margin-top:10px;color:var(--muted);font-size:12px;text-decoration-thickness:1px}.section-link:hover{color:var(--violet-deep)}
-.topic-card .card-summary{display:none}
+.work-heading{font:600 15px/1.45 var(--sans);margin:0 0 10px;color:var(--violet-deep);break-after:avoid}
+.work-heading:first-child{border-top:1px solid var(--line);padding-top:18px}
+.conference-list+.work-heading{margin-top:24px}
+.paper-title{max-width:68ch;font:500 22px/1.35 var(--serif);margin:0 0 16px;break-after:avoid;text-wrap:balance}
+.event-place,.event-status{display:block}
+.event-place,.event-status{text-wrap:pretty}
+.event-status{margin-top:3px;color:var(--violet-deep)}
 .topic-card .card-details ul,.skills-card .card-details ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 36px}
 .topic-card .card-details strong,.skills-card .card-details strong{display:block;margin-bottom:4px}
 .timeline-card .card-details ul{gap:0;padding-top:0}.timeline-card .card-details li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:15px 0;border-bottom:1px solid var(--line)}
@@ -95,38 +133,66 @@ h1{margin:0;font-size:clamp(54px,6.4vw,76px);font-weight:500;line-height:1;lette
 .contact-panel h2{margin:0;font-family:var(--sans);font-weight:400;font-size:clamp(13px,1.2vw,15px);line-height:1.4;letter-spacing:-.025em;color:var(--muted);white-space:nowrap}
 .contact-links{display:flex;flex-wrap:wrap;gap:20px}.contact-links a{display:inline-flex;min-height:40px;align-items:center;font-size:13px;font-weight:550;color:var(--violet-deep);text-decoration-thickness:1px;transition:color .2s}.contact-links a:hover{color:var(--violet)}
 footer{padding:0 0 24px;color:var(--muted);font-size:11px}.footer-line{padding-top:8px}
-.js [data-reveal]{opacity:0;translate:0 16px;transition:opacity .65s ease,translate .65s var(--ease-out)}.js [data-reveal].visible{opacity:1;translate:none}
+.js [data-reveal]{--reveal:opacity .65s ease,translate .65s var(--ease-out);opacity:0;translate:0 16px;transition:var(--reveal)}
+.js .profile-card[data-reveal]{transition:var(--reveal),background-color .3s,box-shadow .3s}
+.js [data-reveal].visible{opacity:1;translate:none}
 .js #about[data-reveal],.js .academic-card[data-reveal]{opacity:1;translate:none}
 @keyframes book-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes line-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes line-enter{from{transform:translateY(6px)}to{transform:none}}
 .js #about h1{animation:book-enter .85s var(--ease-out) both}
 .js #about .name-line{animation:book-enter .7s var(--ease-out) .09s both}
-.js #about .lead{animation:book-enter .7s var(--ease-out) .17s both}
+.js .hero .lead{animation:book-enter .7s var(--ease-out) .17s both}
 .js .quick-facts.visible{animation:book-enter .8s var(--ease-out) .12s both}
-.js .profile-card[open] .card-details li{animation:line-enter .42s var(--ease-out) both;animation-delay:var(--line-delay,0ms)}
+.js .profile-card[open] .card-details li{animation:line-enter .38s var(--ease-flow) backwards;animation-delay:var(--line-delay,0ms)}
 .card-details li:nth-child(2){--line-delay:25ms}.card-details li:nth-child(3){--line-delay:50ms}.card-details li:nth-child(4){--line-delay:75ms}.card-details li:nth-child(5){--line-delay:100ms}.card-details li:nth-child(n+6){--line-delay:125ms}
+@media(max-width:1160px){
+.hero{gap:20px 18px;padding-top:30px}
+.lead{display:grid;gap:7px}
+.fact-list{gap:6px}.fact-list>div{grid-template-columns:68px 1fr;gap:8px}.fact-list dd{font-size:13px}
+.lead-fields li+li{margin-left:12px;padding-left:12px}
+}
 @media(max-width:880px){
 .topbar.shell{position:sticky;top:0;right:auto;bottom:auto;left:auto;width:100%}.nav-shell{height:auto;min-height:62px;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:8px 32px;border-right:0;border-bottom:1px solid var(--line)}
-.brand{padding:6px 0}nav ul{display:flex;gap:7px}nav a{padding:8px 12px}
+.brand{padding:6px 0}.primary-nav>ul{display:flex;gap:7px}nav a{padding:8px 12px}.section-index{display:none}
 main.shell,#content.shell,footer.shell{width:min(var(--max),calc(100% - 64px));margin-inline:auto}
-.hero{padding:35px 0 28px}.quick-facts{margin-top:23px}
+.hero{padding:28px 0 22px}
 .contact-panel{flex-direction:column;align-items:flex-start;gap:9px}
 section,#about,.profile-card{scroll-margin-top:76px}
 }
+@media(max-width:760px),(min-width:881px) and (max-width:1000px){
+.hero{grid-template-columns:1fr;gap:17px}
+.fact-list{grid-template-columns:auto auto 1fr;gap:16px}
+.fact-list>div{display:block}.fact-list dt{margin-bottom:3px}
+}
 @media(max-width:680px){
-.shell{width:calc(100% - 36px)}.nav-shell{min-height:54px;gap:8px;padding-inline:18px}.brand{font-size:12px}nav ul{gap:3px}nav a{min-height:40px;padding:7px 9px;font-size:11px}
+.shell{width:calc(100% - 36px)}.nav-shell{min-height:54px;gap:8px;padding-inline:18px}.brand{font-size:12px}.primary-nav>ul{gap:3px}nav a{min-height:40px;padding:7px 8px;font-size:12px}
 main.shell,#content.shell,footer.shell{width:calc(100% - 36px)}
-.hero{padding:27px 0 22px}h1{font-size:clamp(40px,12vw,62px);white-space:nowrap}.name-line{font-size:16px;margin-top:9px}
-.lead{margin-top:17px}.lead-fields{gap:6px}.lead-fields li{padding:5px 9px;font-size:11px}.quick-facts{margin-top:17px}
-.fact-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fact-list>div{padding:10px 11px;border-radius:9px}.fact-list>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:78px minmax(0,1fr);align-items:baseline;gap:8px}.fact-list dt{font-size:8px;letter-spacing:.055em}.fact-list dd{margin:3px 0 0;font-size:11px}.fact-list>div:last-child dd{margin:0}
-.profile-section{padding-top:21px}.section-head{margin-bottom:13px}.section-head h2{font-size:clamp(12px,3.6vw,16px);letter-spacing:-.035em}
-.card-grid{gap:7px}.profile-card summary{grid-template-columns:24px minmax(0,1fr) 25px;gap:9px;padding:14px 12px}.card-title{font-size:15px}.card-summary{font-size:11px}
-.card-index{width:24px;height:24px;font-size:8px}.card-icon{width:25px;height:25px;font-size:17px}
+.hero{padding:22px 0 19px;gap:16px}h1{font-size:clamp(40px,12vw,62px);white-space:nowrap}.name-line{font-size:15px;margin-top:4px}
+.fact-list{grid-template-columns:1fr;gap:4px}.fact-list>div{display:grid;grid-template-columns:76px 1fr;gap:6px}.fact-list dt{margin:0}
+.lead-fields{font-size:13px}
+.profile-section{padding-top:19px}.section-head{margin-bottom:15px}.section-head h2{font-size:clamp(15px,4.5vw,19px);letter-spacing:-.035em}
+.card-grid+.card-grid{margin-top:19px}.group-label{margin-bottom:6px}
+.profile-card summary{grid-template-columns:22px minmax(0,1fr) auto;gap:9px;padding:14px 12px}.card-title{font-size:15px}.card-summary{font-size:12px}
+.profile-card:not(.academic-card) .card-summary{display:none}
+.card-index{width:22px;height:24px;font-size:11px}.card-icon{width:25px;height:25px}
+.paper-title{font-size:20px;line-height:1.35}.work-heading{font-size:14px}
 .card-details{padding-inline:16px;--details-bottom:18px}.card-details li{font-size:14px}
 .topic-card .card-details ul,.skills-card .card-details ul{grid-template-columns:1fr;gap:14px}
-.timeline-card .card-details li{grid-template-columns:1fr;gap:4px;padding-block:13px}.entry-year,.experience-card .entry-year{font-size:11px}
+.timeline-card .card-details li{grid-template-columns:1fr;gap:4px;padding-block:13px}.entry-year,.experience-card .entry-year{font-size:12px}
 .contact-section{padding-top:20px}.contact-panel{padding-top:14px}.contact-panel h2{font-size:clamp(12.5px,3.2vw,14px)}main{padding-bottom:17px}
 section,#about,.profile-card{scroll-margin-top:66px}
+}
+@container (max-width:650px){
+  .lead-fields{grid-template-columns:max-content 1fr;gap:4px clamp(12px,4cqi,32px)}
+  .lead-fields li+li{margin:0;padding:0;border:0}
+}
+@container (max-width:333px){
+  .lead-fields{grid-template-columns:1fr;gap:2px}
+}
+@media(max-width:374px){
+main.shell,#content.shell,footer.shell{width:calc(100% - 28px)}
+.fact-list dd{font-size:12px}.fact-list>div{grid-template-columns:68px 1fr}
+.nav-shell{padding-inline:14px}nav a{padding-inline:6px}
 }
 @media(prefers-reduced-motion:reduce){
 html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.js [data-reveal]{opacity:1;translate:none}
@@ -134,12 +200,14 @@ html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transiti
 @media print{
 *,*::before,*::after{animation:none!important;transition:none!important}
 body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!important}.js [data-reveal]{opacity:1!important;translate:none!important;transition:none!important}
-.shell{width:94%}main.shell,#content.shell,footer.shell{width:94%;margin-inline:auto}.hero{padding:14px 0 20px;gap:16px}h1{font-size:50px}.profile-section{padding-top:20px}.section-head{margin-bottom:14px}.section-head h2{font-size:27px}
-.profile-card{break-inside:avoid}.profile-card::details-content{content-visibility:visible}.profile-card summary{grid-template-columns:20px minmax(0,1fr);padding-block:13px}
+.shell{width:94%}main.shell,#content.shell,footer.shell{width:94%;margin-inline:auto}.hero{grid-template-columns:1fr;padding:14px 0 20px;gap:12px}h1{font-size:44px}.profile-section{padding-top:16px}.section-head{margin-bottom:14px}.section-head h2{font-size:21px}
+.fact-list{grid-template-columns:auto auto 1fr;gap:16px}.fact-list>div{display:block}.lead-fields{display:flex;font-size:12px;gap:0 12px}.lead-fields li+li{margin:0;padding:0;border:0}
+.profile-card,.profile-card[open]:not(.is-closing){overflow:visible;box-shadow:none;background:transparent;border:0}.profile-card::details-content{content-visibility:visible}.profile-card summary{grid-template-columns:20px minmax(0,1fr);padding-block:13px}
+.profile-card summary,.group-label,.section-head{break-after:avoid}.card-details li{break-inside:avoid}.paper-title{font-size:17px}
 .card-title{font-size:20px}.card-summary{font-size:11px}
 .card-details{display:block!important;opacity:1!important;transform:none!important;padding:0 0 18px 39px}
 .card-details-inner{overflow:visible!important}
-.card-details ul{overflow:visible!important;gap:9px;padding-top:10px}.card-details li{font-size:11px;line-height:1.5}
+.card-details ul{display:block;overflow:visible!important;padding-top:10px}.card-details li{font-size:11px;line-height:1.5;margin-bottom:6px}
 .timeline-card .card-details li{grid-template-columns:90px minmax(0,1fr);padding-block:9px;gap:18px}.entry-year,.experience-card .entry-year{font-size:10px}
 .topic-card .card-details strong,.skills-card .card-details strong{margin-bottom:2px}
 .contact-panel{padding-top:14px}.contact-panel h2{font-size:12px}.contact-links a{font-size:0;min-height:auto}
@@ -155,10 +223,13 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
       <a class="brand" href="#top" aria-label="Wang Guanxin homepage">
         <span>Wang Guanxin</span>
       </a>
-      <nav aria-label="Primary navigation">
+      <nav class="primary-nav" aria-label="Primary navigation">
         <ul>
           <li><a href="#about">About</a></li>
-          <li><a href="#profile">Profile</a></li>
+          <li>
+            <a href="#profile">Profile</a>
+            <ul class="section-index" aria-label="Profile sections" hidden></ul>
+          </li>
           <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
@@ -170,24 +241,25 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
       <div id="about" data-reveal>
         <h1 id="hero-title">Wang Guanxin</h1>
         <p class="name-line"><span lang="zh-Hans">王官鑫</span> · <span lang="ko">왕관흠</span></p>
-        <div class="lead">
-          <p class="lead-label">Research interests</p>
-          <ul class="lead-fields">
-            <li>Qualitative sociological research</li>
-            <li>Sociology of ideology</li>
-            <li>Social change</li>
-            <li>Gender studies</li>
-          </ul>
-        </div>
       </div>
 
-      <aside class="quick-facts" aria-label="Key facts" data-reveal>
+      <div class="quick-facts" data-reveal>
         <dl class="fact-list">
           <div><dt>Institution</dt><dd>Hanyang University</dd></div>
           <div><dt>Location</dt><dd>Seoul, South Korea</dd></div>
           <div><dt>Languages</dt><dd>Chinese · English · Korean · Japanese</dd></div>
         </dl>
-      </aside>
+      </div>
+
+      <div class="lead">
+        <h2 class="lead-label" id="fields-title">Research interests</h2>
+        <ul class="lead-fields" aria-labelledby="fields-title">
+          <li>Qualitative sociological research</li>
+          <li>Sociology of ideology</li>
+          <li>Social change</li>
+          <li>Gender studies</li>
+        </ul>
+      </div>
     </section>
 
     <section id="profile" class="profile-section" aria-labelledby="profile-title">
@@ -195,58 +267,91 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
         <h2 id="profile-title">Academic Profile and Selected Work</h2>
       </div>
 
-      <div class="card-grid">
+      <div class="card-grid" role="group" aria-labelledby="work-group">
+        <p class="group-label" id="work-group">Research and writing</p>
         <details id="academic-work" class="profile-card academic-card timeline-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">01</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Selected Academic Work</span><span class="card-summary">Theses, conference presentations, research projects, and seminars.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Selected Academic Work</span><span class="card-summary">Conference presentations, thesis, projects, and seminars.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
-          <div class="card-details"><div class="card-details-inner"><ul>
-            <li><span class="entry-year">2027</span><span class="entry-text"><em class="thesis-title">Work Refusal and the Formation of Political Subjectivity: A Qualitative Study in China</em><br><strong>XXI ISA World Congress of Sociology</strong>, Gwangju, South Korea, 4–10 July. Oral presentation accepted (December 2026).</span></li>
-            <li><span class="entry-year">2027</span><span class="entry-text"><em class="thesis-title">Work Refusal and the Formation of Political Subjectivity: A Qualitative Study in China</em><br><strong>45th International Labour Process Conference (ILPC)</strong>, University of Cádiz, Jerez de la Frontera, Spain, 31 March–2 April. Abstract accepted (December 2026); attendance not yet confirmed.</span></li>
-            <li><span class="entry-year">2026</span><span class="entry-text"><em class="thesis-title">Work Refusal and the Formation of Political Subjectivity: A Qualitative Study in China</em><br><strong>Korean Sociological Association Fall Conference</strong>, Seoul, South Korea, 18 December. Presentation scheduled.</span></li>
+          <div class="card-details"><div class="card-details-inner">
+            <h4 class="work-heading" id="conference-heading">Conference presentations</h4>
+            <p class="paper-title" id="conference-paper"><cite>Work Refusal and the Formation of Political Subjectivity: A Qualitative Study in China</cite></p>
+            <ul class="conference-list" aria-labelledby="conference-heading conference-paper">
+              <li>
+                <span class="entry-year">2027</span>
+                <span class="entry-text">
+                  <strong>XXI ISA World Congress of Sociology</strong>
+                  <span class="event-place">Gwangju, South Korea, 4–10 July.</span>
+                  <span class="event-status">Oral presentation accepted (December 2026).</span>
+                </span>
+              </li>
+              <li>
+                <span class="entry-year">2027</span>
+                <span class="entry-text">
+                  <strong>45th International Labour Process Conference (ILPC)</strong>
+                  <span class="event-place">University of Cádiz, Jerez de la Frontera, Spain, 31 March–2 April.</span>
+                  <span class="event-status">Abstract accepted (December 2026); attendance not yet confirmed.</span>
+                </span>
+              </li>
+              <li>
+                <span class="entry-year">2026</span>
+                <span class="entry-text">
+                  <strong>Korean Sociological Association Fall Conference</strong>
+                  <span class="event-place">Seoul, South Korea, 18 December.</span>
+                  <span class="event-status">Presentation scheduled.</span>
+                </span>
+              </li>
+            </ul>
+            <h4 class="work-heading" id="other-work-heading">Thesis, projects, and seminars</h4>
+            <ul aria-labelledby="other-work-heading">
             <li><span class="entry-year">Undergraduate thesis</span><span class="entry-text"><em class="thesis-title">A Study on Subjectivity Formation and Resistant Politics in Chinese Society: Focusing on the Fengxian Incident.</em></span></li>
             <li><span class="entry-year">2022</span><span class="entry-text">Researcher, Feminist Project, Fudan University.</span></li>
             <li><span class="entry-year">Feminist reading group</span><span class="entry-text">Recruitment initiative at the College of Social Sciences, Hanyang University.</span></li>
             <li><span class="entry-year">2020–2022</span><span class="entry-text">Writer, editor, and member of Academic Symposium Forêt; contributed to research on war and sexual violence and to a seminar on animal rights.</span></li>
             <li><span class="entry-year">2023</span><span class="entry-text">Seminar course on democratization and climate and environmental issues, Asia Democracy Network.</span></li>
             <li><span class="entry-year">2022</span><span class="entry-text"><em>Where Is China Going and Why: The Party State and Global Order</em>, The New University in Exile Consortium.</span></li>
-          </ul><a class="section-link" href="#academic-work">Link to this section</a></div></div>
+            </ul>
+            <a class="section-link" href="#academic-work" aria-label="Link to this section: Selected Academic Work">Link to this section</a>
+          </div></div>
         </details>
 
         <details id="research-interests" class="profile-card topic-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">02</span>
             <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Research Interests</span><span class="card-summary">Qualitative sociological research, sociology of ideology, social change, and gender studies.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
             <li><strong>Qualitative sociological research.</strong> Qualitative approaches to social life, with particular attention to research design, interpretation, and the relationship between empirical materials and sociological argument.</li>
             <li><strong>Sociology of ideology.</strong> The formation, circulation, reproduction, and contestation of ideologies in social life.</li>
             <li><strong>Social change.</strong> Transformations in institutions, social relations, and everyday life.</li>
             <li><strong>Gender studies.</strong> Gender relations, institutions, and inequalities from a sociological perspective.</li>
-          </ul><a class="section-link" href="#research-interests">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#research-interests" aria-label="Link to this section: Research Interests">Link to this section</a></div></div>
         </details>
 
         <details id="public-writing" class="profile-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">03</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Public Writing</span><span class="card-summary">Public essays, interviews, and editorial work informed by sociological inquiry.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Public Writing</span><span class="card-summary">Essays, interviews, and editorial work.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
             <li><strong>Matters.</strong> Essays and notes on social issues and sociological questions.</li>
             <li><strong>Interview series.</strong> <em>Dialogue with Chinese Workers: Work, the Future, the State, and Us.</em></li>
             <li><strong>Editorial practice.</strong> Writing, editing, and proofreading for academic and civic organizations.</li>
-          </ul><a class="section-link" href="#public-writing">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#public-writing" aria-label="Link to this section: Public Writing">Link to this section</a></div></div>
         </details>
+      </div>
 
+      <div class="card-grid" role="group" aria-labelledby="cv-group">
+        <p class="group-label" id="cv-group">Background and qualifications</p>
         <details id="education" class="profile-card timeline-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">04</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Education</span><span class="card-summary">Graduate study in sociology, a B.A. in Sociology, prior study in digital media, and international exchange programs.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Education</span><span class="card-summary">University studies and exchange programs.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
             <li><span class="entry-year">2023–Present</span><span class="entry-text">M.A. in Sociology (in progress), Hanyang University.</span></li>
@@ -254,17 +359,17 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
             <li><span class="entry-year">2018–2020</span><span class="entry-text">Studies in Digital Media, Myongji University.</span></li>
             <li><span class="entry-year">2021</span><span class="entry-text">Summer Exchange in Advanced Data Analysis, University of Wisconsin–Madison.</span></li>
             <li><span class="entry-year">2021</span><span class="entry-text">Winter Exchange in Education and Cultural Promotion, York St John University.</span></li>
-          </ul><a class="section-link" href="#education">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#education" aria-label="Link to this section: Education">Link to this section</a></div></div>
         </details>
 
         <details id="experience" class="profile-card experience-card timeline-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">05</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Selected Experience</span><span class="card-summary">Academic service, civic and cultural volunteering, editorial work, translation, and support for migrant women.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Selected Experience</span><span class="card-summary">Academic service, volunteering, editing, and translation.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
-<li><span class="entry-year">2025</span><span class="entry-text">Member, Subject-Area Book Recommendation Team, Research Information Team, Paiknam Academic Information Center and Library, Hanyang University (scholarship appointment).</span></li>
+            <li><span class="entry-year">2025</span><span class="entry-text">Member, Subject-Area Book Recommendation Team, Research Information Team, Paiknam Academic Information Center and Library, Hanyang University (scholarship appointment).</span></li>
             <li><span class="entry-year">2024–2025</span><span class="entry-text">Dormitory Assistant, Hanyang University Residence Hall (scholarship appointment).</span></li>
             <li><span class="entry-year">2024–2025</span><span class="entry-text">Member, Global Supporters program, Seongdong-gu Office.</span></li>
             <li><span class="entry-year">2024</span><span class="entry-text">Volunteer, DMZ International Documentary Film Festival.</span></li>
@@ -276,28 +381,28 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
             <li><span class="entry-year">Editorial and civic work</span><span class="entry-text">Editorial organizer, project assistant, and campaigner, Zhitong Public Welfare Service Center.</span></li>
             <li><span class="entry-year">Academic editing</span><span class="entry-text">Writer, editorial adviser, and academic proofreader, Zhihe Society of Fudan University.</span></li>
             <li><span class="entry-year">2020–2022</span><span class="entry-text">Korean–Chinese–English Translator and Interpreter, Chung-Ang University Human Rights Office.</span></li>
-          </ul><a class="section-link" href="#experience">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#experience" aria-label="Link to this section: Selected Experience">Link to this section</a></div></div>
         </details>
 
         <details id="skills" class="profile-card skills-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">06</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Skills</span><span class="card-summary">Research support, academic information retrieval, data and office tools, writing and editing, and digital media.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Skills</span><span class="card-summary">Research, data tools, writing, and digital media.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
             <li><strong>Research support.</strong> Academic information retrieval, use of scholarly resources, research assistance, and problem-solving.</li>
             <li><strong>Data and office tools.</strong> SPSS, Excel, Hancom Hangul (HWP), Microsoft Word, and PowerPoint.</li>
             <li><strong>Writing and communication.</strong> Academic editing, public writing, collaborative work, and professional communication.</li>
             <li><strong>Digital media.</strong> Adobe Premiere Pro and Photoshop.</li>
-          </ul><a class="section-link" href="#skills">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#skills" aria-label="Link to this section: Skills">Link to this section</a></div></div>
         </details>
 
         <details id="honors" class="profile-card timeline-card" data-reveal>
           <summary>
             <span class="card-index" aria-hidden="true">07</span>
-            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Honors &amp; Awards</span><span class="card-summary">Full and partial merit-based scholarships, including the Hanyang International Scholarship, and magna cum laude honors.</span></span>
-            <span class="card-icon" aria-hidden="true">+</span>
+            <span class="card-copy"><span class="card-title" role="heading" aria-level="3">Honors &amp; Awards</span><span class="card-summary">Scholarships, academic honors, and GPA records.</span></span>
+            <span class="card-icon" aria-hidden="true"></span>
           </summary>
           <div class="card-details"><div class="card-details-inner"><ul>
             <li><span class="entry-year">2023–2025</span><span class="entry-text">Hanyang International Scholarship (HISP, 100%), Hanyang University.</span></li>
@@ -306,7 +411,7 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
             <li><span class="entry-year">2021</span><span class="entry-text">Academic Excellence Award (75% scholarship), Chung-Ang University — GPA 3.91/4.5.</span></li>
             <li><span class="entry-year">2020</span><span class="entry-text">Academic Excellence Award (50% scholarship), Chung-Ang University — GPA 4.08/4.5.</span></li>
             <li><span class="entry-year">2019 &amp; 2020</span><span class="entry-text">Academic Excellence Award (100% scholarship), Myongji University — GPA 4.0/4.3 and 4.2/4.3.</span></li>
-          </ul><a class="section-link" href="#honors">Link to this section</a></div></div>
+          </ul><a class="section-link" href="#honors" aria-label="Link to this section: Honors &amp; Awards">Link to this section</a></div></div>
         </details>
       </div>
     </section>
@@ -343,7 +448,7 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
       document.querySelectorAll('[data-reveal]').forEach((element) => element.classList.add('visible'));
     }
 
-    const navLinks = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+    const navLinks = Array.from(document.querySelectorAll('.primary-nav > ul > li > a'));
     const navSections = navLinks
       .map((link) => {
         const target = document.querySelector(link.getAttribute('href'));
@@ -361,8 +466,20 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
         if (top <= marker) active = section;
       });
 
-      if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-        active = navSections[navSections.length - 1];
+      if (window.scrollY === 0) active = navSections[0];
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      if (atBottom) {
+        // Short pages can reach the same scroll limit for several destinations.
+        const target = window.location.hash;
+        const linkedCard = document.querySelector('.profile-card:target[open]:not(.is-closing)');
+        const heading = target === '#profile'
+          ? document.getElementById('profile-title')
+          : linkedCard?.querySelector('.card-title');
+        if (heading && heading.getBoundingClientRect().top >= 0) {
+          active = navSections.find(section => section.target.id === 'profile');
+        } else if (window.scrollY > 0 || target === '#contact') {
+          active = navSections[navSections.length - 1];
+        }
       }
 
       navSections.forEach(({ link }) => {
@@ -388,6 +505,8 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
     }
 
     const cards = Array.from(document.querySelectorAll('.profile-card'));
+    const sectionIndex = document.querySelector('.section-index');
+    let indexDestination = null;
     const closingTimers = new WeakMap();
     const openingFrames = new WeakMap();
     let readingTimer = null;
@@ -441,7 +560,7 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
     }
 
     function closeCard(card) {
-      if (!card.open) return;
+      if (!card.open || card.classList.contains('is-closing')) return;
       clearClosingTimer(card);
       card.classList.remove('is-opening');
 
@@ -488,9 +607,28 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
     }
 
     cards.forEach((card) => {
-      // Native toggles also cover a completed animated close and browser search.
-      card.addEventListener('toggle', queueActiveNavUpdate);
       const summary = card.querySelector('summary');
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = '#' + card.id;
+      link.textContent = summary.querySelector('.card-title').textContent;
+      link.setAttribute('aria-controls', card.id);
+      item.append(link);
+      sectionIndex.append(item);
+
+      // A second click on the current URL does not dispatch hashchange.
+      link.addEventListener('click', event => {
+        if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        indexDestination = card;
+        if (location.hash === link.hash) {
+          event.preventDefault();
+          openLinkedSection();
+        }
+      });
+      card.addEventListener('toggle', () => {
+        link.classList.toggle('is-selected', card.open);
+        queueActiveNavUpdate();
+      });
       summary.addEventListener('click', (event) => {
         event.preventDefault();
         cancelReadingAdjustment();
@@ -501,14 +639,19 @@ body{background:#fff}.topbar,.skip-link,.card-icon,.section-link{display:none!im
         }
       });
     });
+    sectionIndex.hidden = false;
 
     function openLinkedSection() {
       cancelReadingAdjustment();
+      queueActiveNavUpdate();
       const card = cards.find((item) => `#${item.id}` === window.location.hash);
+      const fromIndex = indexDestination === card;
+      indexDestination = null;
       if (!card) return;
       if (!card.open || card.classList.contains('is-closing')) openCard(card);
       card.classList.add('visible');
       card.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (fromIndex) card.querySelector('summary').focus({ preventScroll: true });
     }
     window.addEventListener('hashchange', openLinkedSection);
     openLinkedSection();
