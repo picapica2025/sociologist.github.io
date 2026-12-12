@@ -23,6 +23,27 @@ async function expectUnclippedText(locator) {
   })).toBe(true);
 }
 
+async function expectAlignedIcons(cards) {
+  const offsets = await cards.locator('summary .card-icon').evaluateAll(icons => icons.map(icon => {
+    const circle = icon.getBoundingClientRect();
+    const row = icon.closest('summary').getBoundingClientRect();
+    return {
+      x: circle.left + circle.width / 2,
+      dy: circle.top + circle.height / 2 - row.top - row.height / 2,
+      fixed: getComputedStyle(icon).transform === 'none' && !icon.textContent.trim(),
+      strokes: parseFloat(getComputedStyle(icon, '::before').borderTopWidth) > 0
+        && parseFloat(getComputedStyle(icon, '::after').borderLeftWidth) > 0,
+    };
+  }));
+  expect(offsets).toHaveLength(7);
+  for (const { x, dy, fixed, strokes } of offsets) {
+    expect(fixed).toBe(true);
+    expect(strokes).toBe(true);
+    expect(Math.abs(x - offsets[0].x)).toBeLessThan(0.5);
+    expect(Math.abs(dy)).toBeLessThan(0.5);
+  }
+}
+
 async function expectSelectedTitleInView(card) {
   await expect(card).toHaveAttribute('open', '');
   await expect.poll(async () => card.locator('.card-title').evaluate(element => {
@@ -41,6 +62,7 @@ for (const width of [1440, 1280, 881, 880, 681, 390, 320]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const cards = page.locator('.profile-card');
     await expect(cards).toHaveCount(7);
+    await expectAlignedIcons(cards);
     await expect(page.getByRole('heading', { level: 3 })).toHaveCount(7);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expectUnclippedText(page.locator('#profile-title'));
@@ -53,6 +75,7 @@ for (const width of [1440, 1280, 881, 880, 681, 390, 320]) {
       await expect(card).toHaveAttribute('open', '');
       expect(await card.locator('.card-details li').evaluateAll(items => items.length > 0 && items.every(el => el.checkVisibility()))).toBe(true);
       await expect(card.locator('.card-details')).toHaveCSS('opacity', '1');
+      await expectAlignedIcons(cards);
       expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       if (width <= 390) await expectSelectedTitleInView(card);
     }
@@ -172,7 +195,8 @@ for (const width of [390, 320]) {
     await expect(page.locator('.profile-card').first()).toHaveClass(/academic-card/);
     await expect(academic).not.toHaveAttribute('open', '');
     await expect(academic.locator('.card-title')).toHaveText('Selected Academic Work');
-    await expect(academic.locator('.card-summary')).toHaveText('Thesis, research projects, and seminars.');
+    await expect(academic.locator('.card-summary')).toHaveText('Conference presentations, thesis, projects, and seminars.');
+    await expect(academic.locator('.paper-title')).toBeHidden();
     await expect(academic.locator('.thesis-title')).toBeHidden();
 
     const titleStyles = await page.locator('.profile-card .card-title').evaluateAll(titles => titles.map(title => {
@@ -190,12 +214,36 @@ for (const width of [390, 320]) {
       'A Study on Subjectivity Formation and Resistant Politics in Chinese Society: Focusing on the Fengxian Incident.',
     );
     await expect(academic.locator('.thesis-title')).toBeVisible();
-    await expect(academic.locator('.card-details li')).toHaveCount(6);
+    await expect(academic.locator('.paper-title')).toBeVisible();
+    await expect(academic.locator('.card-details li')).toHaveCount(9);
   });
 }
 
-test('all six academic and six award records preserve the published facts', async ({ page }) => {
-  const academicRecords = await page.locator('.academic-card .card-details li').evaluateAll(items => items.map(item => [
+test('one paper title covers three conferences with distinct dates and acceptance statuses', async ({ page }) => {
+  const academic = page.locator('#academic-work');
+  await expect(academic.locator('.paper-title')).toHaveCount(1);
+  await expect(academic.locator('.paper-title')).toHaveText(
+    'Work Refusal and the Formation of Political Subjectivity: A Qualitative Study in China',
+  );
+  const conferences = await academic.locator('.conference-list li').evaluateAll(items => items.map(item => [
+    item.querySelector('.entry-year').textContent.trim(),
+    item.querySelector('.entry-text strong').textContent.trim(),
+    item.querySelector('.entry-text .event-place').textContent.trim(),
+    item.querySelector('.entry-text .event-status').textContent.trim(),
+  ]));
+  expect(conferences).toEqual([
+    ['2027', 'XXI ISA World Congress of Sociology', 'Gwangju, South Korea, 4–10 July.',
+      'Oral presentation accepted (December 2026).'],
+    ['2027', '45th International Labour Process Conference (ILPC)',
+      'University of Cádiz, Jerez de la Frontera, Spain, 31 March–2 April.',
+      'Abstract accepted (December 2026); attendance not yet confirmed.'],
+    ['2026', 'Korean Sociological Association Fall Conference', 'Seoul, South Korea, 18 December.',
+      'Presentation scheduled.'],
+  ]);
+});
+
+test('all six other academic and six award records preserve the published facts', async ({ page }) => {
+  const academicRecords = await page.locator('.academic-card .card-details li:not(.conference-list li)').evaluateAll(items => items.map(item => [
     item.querySelector('.entry-year').textContent.trim(),
     item.querySelector('.entry-text').textContent.trim(),
   ]));

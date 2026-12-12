@@ -71,6 +71,7 @@ test('each expanded section has a working link to its own stable fragment', asyn
     const link = card.locator('.card-details .section-link');
     await expect(link).toHaveCount(1);
     await expect(link).toHaveAttribute('href', `#${id}`);
+    await expect(link).toHaveAccessibleName('Link to this section: ' + await card.locator('.card-title').innerText());
     await expect(link).toBeVisible();
     await link.click();
     await expect.poll(() => page.evaluate(() => location.hash)).toBe(`#${id}`);
@@ -159,11 +160,97 @@ test('320px expanded sections keep readable body text and usable line width', as
     await card.locator('summary').click();
     await expect(card).toHaveAttribute('open', '');
     const body = card.locator('.card-details ul');
-    expect(await body.evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(240);
+    const widths = await body.evaluateAll(lists => lists.map(list => list.getBoundingClientRect().width));
+    expect(widths).toHaveLength(id === 'academic-work' ? 2 : 1);
+    for (const listWidth of widths) expect(listWidth).toBeGreaterThanOrEqual(240);
     const fontSizes = await body.locator('li').evaluateAll(items => items.map(item => parseFloat(getComputedStyle(item).fontSize)));
     expect(fontSizes.length).toBeGreaterThan(0);
     for (const fontSize of fontSizes) expect(fontSize).toBeGreaterThanOrEqual(14);
     expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('grouped profile and desktop index follow the same seven sections', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const groups = page.locator('#profile [role="group"]');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.first()).toHaveAccessibleName('Research and writing');
+  await expect(groups.last()).toHaveAccessibleName('Background and qualifications');
+  await expect(groups.first().locator('details')).toHaveCount(3);
+  await expect(groups.last().locator('details')).toHaveCount(4);
+  const index = page.locator('.section-index');
+  const links = index.locator('a');
+  await expect(links).toHaveText(await page.locator('.card-title').allTextContents());
+  for (const id of sectionIds) {
+    const link = index.locator(`a[href="#${id}"]`);
+    await expect(link).toHaveAttribute('aria-controls', id);
+    await link.click();
+    const target = page.locator(`#${id}`);
+    await expect(target).toHaveAttribute('open', '');
+    await expect(target.locator('summary')).toBeFocused();
+    await expect(target.locator('.card-title')).toBeInViewport();
+    await expect(index.locator('.is-selected')).toHaveCount(1);
+    await expect(link).toHaveClass(/is-selected/);
+    await expect(page.locator('nav [aria-current="location"]')).toHaveCount(1);
+  }
+  await page.keyboard.press('Space');
+  await expect(page.locator('.profile-card[open]')).toHaveCount(0);
+  await expect(index.locator('.is-selected')).toHaveCount(0);
+  await links.last().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#honors')).toHaveAttribute('open', '');
+  await expect(page.locator('#honors summary')).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(index).toBeHidden();
+  await expect(page.locator('.primary-nav a:visible')).toHaveCount(3);
+});
+
+test('scrolling past a linked section updates navigation without closing it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 880 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('.section-index a[href="#academic-work"]').click();
+  await expect(page.locator('nav a[href="#profile"]')).toHaveAttribute('aria-current', 'location');
+  await page.keyboard.press('End');
+  await expect(page.locator('#academic-work .card-title')).not.toBeInViewport();
+  await expect(page.locator('#academic-work')).toHaveAttribute('open', '');
+  await expect(page.locator('nav a[href="#contact"]')).toHaveAttribute('aria-current', 'location');
+  await page.locator('.section-index a[href="#honors"]').click();
+  await expect(page.locator('#honors .card-title')).toBeInViewport();
+  await expect(page.locator('nav a[href="#profile"]')).toHaveAttribute('aria-current', 'location');
+});
+
+test('short pages distinguish Profile and Contact at the same scroll limit', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1600 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  for (const id of ['profile', 'contact', 'about']) {
+    const link = page.locator(`nav a[href="#${id}"]`);
+    await link.click();
+    await expect(link).toHaveAttribute('aria-current', 'location');
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  }
+});
+
+test('research fields wrap as complete rows at narrow and sidebar breakpoints', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 390, 680, 681, 880, 881, 1001, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const rows = await page.locator('.lead-fields li').evaluateAll(fields => {
+      const lines = new Map();
+      for (const field of fields) {
+        const box = field.getBoundingClientRect();
+        const top = Math.round(box.top);
+        if (box.height > parseFloat(getComputedStyle(field).lineHeight) + 1 || box.right > innerWidth + 1) return [];
+        lines.set(top, (lines.get(top) || 0) + 1);
+      }
+      return Array.from(lines.values());
+    });
+    expect([[4], [2, 2], [1, 1, 1, 1]], `fields at ${width}px`).toContainEqual(rows);
   }
 });

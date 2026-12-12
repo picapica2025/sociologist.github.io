@@ -15,10 +15,12 @@ async function sampleDisclosureClick(card) {
         const samples = [];
         const started = performance.now();
         const details = element.querySelector('.card-details');
+        const firstEntry = details.querySelector('li');
         const sample = () => {
           samples.push({
             height: element.getBoundingClientRect().height,
             opacity: Number(getComputedStyle(details).opacity),
+            entryOpacity: Number(getComputedStyle(firstEntry).opacity),
           });
           if (performance.now() - started < 700) requestAnimationFrame(sample);
           else resolve(samples);
@@ -119,6 +121,11 @@ for (const width of [1280, 390]) {
           `section ${index + 1} ${direction} has multiple intermediate heights`).toBeGreaterThanOrEqual(2);
         expect(samples.some(sample => sample.opacity > 0.01 && sample.opacity < 0.99),
           `section ${index + 1} ${direction} fades`).toBe(true);
+        expect(intermediate.every(sample => sample.entryOpacity === 1),
+          `section ${index + 1} fades once, not separately on every entry`).toBe(true);
+        const sign = direction === 'opening' ? 1 : -1;
+        expect(samples.slice(1).every((sample, i) => sign * (sample.height - samples[i].height) >= -0.5),
+          `section ${index + 1} ${direction} does not bounce back`).toBe(true);
       }
       expect(closing.at(-1).height).toBeCloseTo(closed, 0);
       await expect(card).not.toHaveAttribute('open', '');
