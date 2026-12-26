@@ -4,3 +4,4 @@ playwright-report/
 visual-audit/
 dist/
 .npm-cache/
+.qa-temp/

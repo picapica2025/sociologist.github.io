@@ -18,7 +18,7 @@ async function expectUnclippedText(locator) {
     const text = range.getBoundingClientRect();
     const box = element.getBoundingClientRect();
     const lines = new Set(Array.from(range.getClientRects(), rect => Math.round(rect.top)));
-    return text.width <= box.width + 1 && text.left >= box.left - 1 && text.right <= window.innerWidth + 1
+    return text.width <= box.width + 1 && text.left >= box.left - 1 && text.right <= Math.min(box.right, document.documentElement.clientWidth) + 1
       && lines.size === 1;
   })).toBe(true);
 }
@@ -64,7 +64,7 @@ for (const width of [1440, 1280, 881, 880, 681, 390, 320]) {
     await expect(cards).toHaveCount(7);
     await expectAlignedIcons(cards);
     await expect(page.getByRole('heading', { level: 3 })).toHaveCount(7);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await expectUnclippedText(page.locator('#profile-title'));
     await expectUnclippedText(page.locator('#contact-title'));
     expect(await page.locator('#contact-title').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(12.5);
@@ -143,6 +143,24 @@ test('navigation stays on About when the whole page fits without scrolling', asy
   await expect(page.locator('nav a[href="#about"]')).toHaveAttribute('aria-current', 'location');
 });
 
+test('Tab skips a closing section and returns to its link on reopening', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const first = page.locator('#academic-work');
+  const summary = first.locator('summary');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(first.locator('.card-details')).toHaveCSS('opacity', '1');
+  await page.keyboard.press('Space');
+  await expect(first).toHaveClass(/is-closing/);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#research-interests summary')).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(first.locator('.section-link')).toBeFocused();
+});
+
 test('keyboard skip link, disclosure controls and navigation', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.keyboard.press('Tab');
@@ -161,6 +179,22 @@ test('keyboard skip link, disclosure controls and navigation', async ({ page }) 
     await expect(page.locator('nav [aria-current="location"]')).toHaveCount(1);
     await expect(page.locator(`nav a[href="#${id}"]`)).toHaveAttribute('aria-current', 'location');
   }
+});
+
+test('dark mode follows the screen preference but keeps paper white', async ({ page }, testInfo) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#academic-work summary').click();
+  await expect(page.locator('body')).toHaveCSS('color-scheme', 'dark');
+  const theme = page.locator('meta[name="theme-color"][media="(prefers-color-scheme: dark)"]');
+  expect(await theme.getAttribute('content')).toBe(
+    await page.locator('body').evaluate(el => getComputedStyle(el).getPropertyValue('--bg').trim()),
+  );
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: testInfo.outputPath('dark-academic.png'), fullPage: true });
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(page.locator('body')).toHaveCSS('color-scheme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
 
 test('reduced motion reveals content immediately', async ({ page }) => {
@@ -238,7 +272,7 @@ test('one paper title covers three conferences with distinct dates and acceptanc
       'University of Cádiz, Jerez de la Frontera, Spain, 31 March–2 April.',
       'Abstract accepted (December 2026); attendance not yet confirmed.'],
     ['2026', 'Korean Sociological Association Fall Conference', 'Seoul, South Korea, 18 December.',
-      'Presentation scheduled.'],
+      'Oral presentation delivered.'],
   ]);
 });
 
@@ -330,7 +364,8 @@ test('public assets and discovery metadata are available in the served build', a
   }
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://ghwsocio.social/');
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://ghwsocio.social/assets/social-card.png');
-  expect(await page.locator('meta[name="theme-color"]').getAttribute('content')).toBe(
+  const theme = page.locator('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');
+  expect(await theme.getAttribute('content')).toBe(
     (await page.locator('body').evaluate(element => getComputedStyle(element).getPropertyValue('--bg'))).trim(),
   );
   const person = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());

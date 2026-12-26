@@ -167,7 +167,7 @@ test('320px expanded sections keep readable body text and usable line width', as
     expect(fontSizes.length).toBeGreaterThan(0);
     for (const fontSize of fontSizes) expect(fontSize).toBeGreaterThanOrEqual(14);
     expect(await card.evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });
 
@@ -235,6 +235,29 @@ test('short pages distinguish Profile and Contact at the same scroll limit', asy
   }
 });
 
+test('headings and field lists fit beside a reserved scrollbar and enlarged text', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  await page.addStyleTag({ content: 'html { scrollbar-gutter: stable }' });
+  for (const width of [320, 375, 881]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const scale of [1, 1.5, 2]) {
+      const overflow = await page.evaluate(factor => {
+        const selectors = 'h1, #profile-title, #contact-title, .lead-fields, .lead-fields li';
+        const elements = [...document.querySelectorAll(selectors)];
+        for (const el of elements) el.style.removeProperty('font-size');
+        const sizes = elements.map(el => parseFloat(getComputedStyle(el).fontSize));
+        elements.forEach((el, i) => { el.style.fontSize = sizes[i] * factor + 'px'; });
+        const root = document.documentElement;
+        return [root, ...elements].filter(el => el.scrollWidth > el.clientWidth + 1
+          || el.getBoundingClientRect().right > root.clientWidth + 1).map(el => el.id || el.tagName);
+      }, scale);
+      expect(overflow, width + 'px at ' + scale + 'x').toEqual([]);
+    }
+  }
+});
+
 test('research fields wrap as complete rows at narrow and sidebar breakpoints', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -246,7 +269,7 @@ test('research fields wrap as complete rows at narrow and sidebar breakpoints', 
       for (const field of fields) {
         const box = field.getBoundingClientRect();
         const top = Math.round(box.top);
-        if (box.height > parseFloat(getComputedStyle(field).lineHeight) + 1 || box.right > innerWidth + 1) return [];
+        if (box.height > parseFloat(getComputedStyle(field).lineHeight) + 1 || box.right > Math.min(field.parentElement.getBoundingClientRect().right, document.documentElement.clientWidth) + 1) return [];
         lines.set(top, (lines.get(top) || 0) + 1);
       }
       return Array.from(lines.values());
